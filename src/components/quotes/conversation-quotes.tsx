@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { FileText } from 'lucide-react'
@@ -38,6 +38,7 @@ export function ConversationQuotes({
   const [prices, setPrices] = useState<QuotePrice[] | null>(null)
   const [latest, setLatest] = useState<Quote | null>(null)
   const [reading, setReading] = useState(false)
+  const [suggested, setSuggested] = useState<SuggestedItem[] | null>(null)
   const [editing, setEditing] = useState<{
     quoteId: string | null
     items: SuggestedItem[]
@@ -73,10 +74,9 @@ export function ConversationQuotes({
       .join(' '),
   )
 
-  async function buildQuote() {
-    // Without AI, a single match is safe to add; several are a choice.
-    let items = mentioned.length === 1 ? [{ priceId: mentioned[0].id, quantity: 1 }] : []
-    setReading(true)
+  // The AI reads the chat and picks price-list entries. Quiet on failure when
+  // run automatically; the button reports the error.
+  async function requestSuggestion(silent: boolean): Promise<SuggestedItem[]> {
     try {
       const res = await fetch('/api/quotes/suggest', {
         method: 'POST',
@@ -84,13 +84,39 @@ export function ConversationQuotes({
         body: JSON.stringify({ conversation_id: conversationId }),
       })
       const body = await res.json()
-      if (res.ok) items = body.items
-      else if (body.code !== 'ai_not_configured') toast.error(t('aiFailed'))
+      if (res.ok) return body.items
+      if (!silent && body.code !== 'ai_not_configured') toast.error(t('aiFailed'))
     } catch {
-      toast.error(t('aiFailed'))
+      if (!silent) toast.error(t('aiFailed'))
+    }
+    return []
+  }
+
+  // Suggest once per conversation as soon as it opens, so the quote is ready.
+  const autoFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!canEdit || !prices?.length || latest || autoFor.current === conversationId) return
+    autoFor.current = conversationId
+    let cancelled = false
+    void requestSuggestion(true).then((items) => {
+      if (!cancelled) setSuggested(items)
+    })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId, canEdit, prices, latest])
+
+  async function buildQuote() {
+    // Without AI, a single match is safe to add; several are a choice.
+    let items = suggested ?? (mentioned.length === 1 ? [{ priceId: mentioned[0].id, quantity: 1 }] : [])
+    setReading(true)
+    try {
+      if (!suggested) items = await requestSuggestion(false)
     } finally {
       setReading(false)
     }
+    setSuggested(null)
     setEditing({ quoteId: null, items })
   }
 
@@ -107,6 +133,14 @@ export function ConversationQuotes({
             <strong>{formatMoney(price.unit_price, defaultCurrency)}</strong> {price.name}
           </span>
         ))}
+        {!latest && suggested && suggested.length > 0 && (
+          <span className="rounded-full border border-dashed border-border px-3 py-1">
+            {suggested.map((item) => {
+              const price = prices?.find((p) => p.id === item.priceId)
+              return price ? `${item.quantity}× ${price.name}` : null
+            }).filter(Boolean).join(', ')}
+          </span>
+        )}
         {latest && (
           <button
             type="button"
