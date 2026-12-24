@@ -7,7 +7,6 @@ export type DatabaseStatus = 'ok' | 'unreachable'
 
 export interface HealthReport {
   status: 'ok' | 'degraded'
-  version: string
   checks: { database: DatabaseStatus }
 }
 
@@ -49,10 +48,9 @@ export function cacheProbe(
   }
 }
 
-export function buildHealthReport(version: string, database: DatabaseStatus): HealthReport {
+export function buildHealthReport(database: DatabaseStatus): HealthReport {
   return {
     status: database === 'ok' ? 'ok' : 'degraded',
-    version,
     checks: { database },
   }
 }

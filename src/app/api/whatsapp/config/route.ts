@@ -314,8 +314,8 @@ export async function POST(request: Request) {
     if (claimed) {
       return NextResponse.json(
         {
-          error:
-            t('whatsappConfig.numberLinkedElsewhere'),
+          // Generic on purpose: never reveal whether the number belongs to another account.
+          error: t('whatsappConfig.saveFailed'),
         },
         { status: 409 }
       )

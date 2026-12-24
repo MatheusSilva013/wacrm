@@ -32,14 +32,13 @@ beforeEach(() => {
 })
 
 describe('GET /api/health', () => {
-  it('returns 200 with the version when the database answers', async () => {
+  it('returns 200 without the version when the database answers', async () => {
     const res = await callHealth()
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     const body = await res.json()
     expect(body).toEqual({
       status: 'ok',
-      version: expect.stringMatching(/^\d+\.\d+\.\d+/),
       checks: { database: 'ok' },
     })
   })
@@ -61,6 +60,6 @@ describe('GET /api/health', () => {
     expect(res.status).toBe(503)
     const text = await res.text()
     expect(text).not.toMatch(/ECONNREFUSED|10\.0\.0\.5|secret|5432/)
-    expect(Object.keys(JSON.parse(text)).sort()).toEqual(['checks', 'status', 'version'])
+    expect(Object.keys(JSON.parse(text)).sort()).toEqual(['checks', 'status'])
   })
 })

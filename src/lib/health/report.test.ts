@@ -102,14 +102,13 @@ describe('cacheProbe', () => {
 
 describe('buildHealthReport', () => {
   it('is ok when the database is reachable', () => {
-    expect(buildHealthReport('1.2.3', 'ok')).toEqual({
+    expect(buildHealthReport('ok')).toEqual({
       status: 'ok',
-      version: '1.2.3',
       checks: { database: 'ok' },
     })
   })
 
   it('is degraded when the database is unreachable', () => {
-    expect(buildHealthReport('1.2.3', 'unreachable').status).toBe('degraded')
+    expect(buildHealthReport('unreachable').status).toBe('degraded')
   })
 })

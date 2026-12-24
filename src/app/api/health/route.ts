@@ -6,7 +6,6 @@ import {
   cacheProbe,
   probeDatabase,
 } from '@/lib/health/report'
-import { version } from '../../../../package.json'
 
 const checkDatabase = cacheProbe(
   () => probeDatabase(supabaseAdmin),
@@ -15,7 +14,7 @@ const checkDatabase = cacheProbe(
 
 export async function GET() {
   await connection()
-  const report = buildHealthReport(version, await checkDatabase())
+  const report = buildHealthReport(await checkDatabase())
   return NextResponse.json(report, {
     status: report.status === 'ok' ? 200 : 503,
     headers: { 'Cache-Control': 'no-store' },

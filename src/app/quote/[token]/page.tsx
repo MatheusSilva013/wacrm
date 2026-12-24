@@ -32,7 +32,9 @@ export default async function PublicQuotePage({
   if (!UUID_RE.test(token)) notFound()
   const { data, error } = await supabaseAdmin()
     .from('quotes')
-    .select('*, contact:contacts(name)')
+    .select(
+      'number, title, items, discount, currency, hide_prices, notes, warranty, payment_terms, valid_until, status, sent_at, public_token, contact:contacts(name)',
+    )
     .eq('public_token', token)
     .neq('status', 'draft')
     .maybeSingle()
