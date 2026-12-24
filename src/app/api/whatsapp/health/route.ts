@@ -4,6 +4,11 @@ import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { getPhoneNumberHealth } from '@/lib/whatsapp/meta-api'
 import {
+  evolutionInstance,
+  getEvolutionConnectionState,
+  isEvolutionProvider,
+} from '@/lib/whatsapp/evolution-api'
+import {
   parseMessagingLimit,
   parseQualityRating,
   type PhoneHealth,
@@ -37,6 +42,20 @@ export async function GET() {
 
     if (!config || config.status !== 'connected' || !config.phone_number_id) {
       return reply({ state: 'disconnected', ...EMPTY })
+    }
+
+    if (isEvolutionProvider()) {
+      try {
+        const open = (await getEvolutionConnectionState()) === 'open'
+        return reply(
+          open
+            ? { ...EMPTY, state: 'connected', displayPhoneNumber: evolutionInstance() }
+            : { ...EMPTY, state: 'disconnected' },
+        )
+      } catch (err) {
+        console.error('[whatsapp/health] lookup failed:', err instanceof Error ? err.message : err)
+        return reply({ state: 'unavailable', ...EMPTY })
+      }
     }
 
     try {

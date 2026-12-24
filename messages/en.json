@@ -17,7 +17,8 @@
     "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
   },
   "Sidebar": {
-    "title": "CRM Template for WhatsApp",
+    "quotes": "Quotes",
+    "title": "SuperClean CRM",
     "primaryNav": "Primary",
     "dashboard": "Dashboard",
     "inbox": "Inbox",
@@ -44,6 +45,7 @@
     "menuSignOut": "Sign out"
   },
   "Header": {
+    "quotes": "Quotes",
     "dashboard": "Dashboard",
     "inbox": "Inbox",
     "notifications": "Notifications",
@@ -58,7 +60,9 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "flows": "Flows",
+    "aiAgents": "AI Agents"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -534,6 +538,7 @@
       "networkError": "network error"
     },
     "sidebar": {
+      "newQuote": "New quote",
       "contactInfo": "Contact info",
       "tags": "Tags",
       "notes": "Notes",
@@ -909,6 +914,79 @@
       "lostThisMonth": "Lost This Month",
       "lostThisMonthTooltip": "Deals marked as Lost since the first day of the current month.",
       "howCalculated": "How {label} is calculated"
+    }
+  },
+  "Quotes": {
+    "buildQuote": "Build quote",
+    "readingChat": "Reading the chat...",
+    "registerPrices": "Add your prices to see them here",
+    "aiFailed": "The AI could not read the chat. Pick the items yourself.",
+    "prices": "Price list",
+    "all": "All",
+    "newQuote": "New quote",
+    "loadFailed": "Could not load. Refresh the page.",
+    "loading": "Loading...",
+    "quotedThisMonth": "Quoted this month",
+    "approvedThisMonth": "Approved this month",
+    "viewedNoAnswer": "Viewed, no answer",
+    "empty": "No quotes here.",
+    "noContact": "No contact",
+    "quoteNumber": "Quote no. {number}",
+    "forCustomer": "For {name}",
+    "product": "Products",
+    "labor": "Labor",
+    "discount": "Discount",
+    "total": "Total",
+    "notes": "Notes",
+    "warranty": "Warranty",
+    "paymentTerms": "Payment terms",
+    "validUntil": "Valid until",
+    "customerApproved": "Quote approved. Thank you!",
+    "customerDeclined": "Quote declined.",
+    "customerExpired": "This quote has expired. Ask for a new one on WhatsApp.",
+    "customerFailed": "Your answer could not be recorded. Refresh the page and try again.",
+    "approve": "Approve quote",
+    "decline": "Decline",
+    "savePdf": "Save as PDF",
+    "kind": "Type",
+    "itemName": "Item",
+    "itemDescription": "Description (optional)",
+    "unitPrice": "Price",
+    "save": "Save",
+    "addPrice": "Add price",
+    "noPrices": "No prices yet.",
+    "saveFailed": "Could not save. Try again.",
+    "edit": "Edit",
+    "removeItem": "Remove {name}",
+    "quantity": "Quantity",
+    "addFromPrices": "Add from price list",
+    "addItem": "Add custom item",
+    "back": "Back",
+    "contact": "Contact",
+    "searchContact": "Search contacts",
+    "service": "Service",
+    "servicePlaceholder": "e.g. Sofa cleaning",
+    "hidePrices": "Show the customer only the total",
+    "localLink": "The quote link only opens on this computer. For customers to open it, the CRM must be published on the internet.",
+    "sendWhatsapp": "Send on WhatsApp",
+    "markApproved": "Mark as approved",
+    "markDeclined": "Mark as declined",
+    "openCustomerPage": "View customer page",
+    "reopen": "Reopen to edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete this quote? This cannot be undone.",
+    "changedMeanwhile": "The quote changed while you were editing. Refresh the page.",
+    "incomplete": "Fill in the service and name at least one item.",
+    "saved": "Quote saved",
+    "sentToast": "Quote sent",
+    "sendFailed": "Could not send.",
+    "whatsappMessage": "Hi {name}! Here is your quote no. {number}, for {total}:\n{link}",
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "viewed": "Viewed",
+      "approved": "Approved",
+      "declined": "Declined"
     }
   },
   "Broadcasts": {
@@ -1902,6 +1980,21 @@
       "owner": "Owner",
       "ownerHint": "Full control over account and billing"
     },
+    "evolution": {
+      "title": "WhatsApp connection",
+      "description": "This CRM sends and receives through Evolution API. The server address and key are set in the environment file.",
+      "stateOpen": "WhatsApp connected",
+      "stateClosed": "WhatsApp not connected. Scan the QR code in Evolution Manager.",
+      "stateUnreachable": "Evolution API did not respond. Check that it is running and that the address, key and instance name are right.",
+      "linked": "This account can send through this instance.",
+      "notLinked": "This account is not linked to the instance, so it cannot send or receive yet.",
+      "link": "Link to this account",
+      "refresh": "Refresh",
+      "linkedToast": "Account linked",
+      "linkConflict": "This instance is already linked to another account.",
+      "linkFailed": "Could not link the account. Try again.",
+      "loadFailed": "Could not load the connection. Check the Evolution settings in the environment file."
+    },
     "whatsapp": {
       "title": "WhatsApp connection",
       "description": "Connect your Meta WhatsApp Business API. Credentials, webhook, and setup steps all live here.",
@@ -2094,9 +2187,13 @@
         "dark": "dark"
       },
       "themes": {
+        "superclean": {
+          "name": "SuperClean",
+          "tagline": "The default — the company's teal and green."
+        },
         "violet": {
           "name": "Violet",
-          "tagline": "The default — confident, slightly playful."
+          "tagline": "Confident, slightly playful."
         },
         "emerald": {
           "name": "Emerald",
@@ -3037,5 +3134,21 @@
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
     }
+  },
+  "Agenda": {
+    "schedule": "Schedule",
+    "question": "Schedule this visit?",
+    "asked": "Customer asked for: <b>{when}</b>",
+    "scheduled": "Scheduled: {when}",
+    "start": "Date and time",
+    "hours": "Hours",
+    "title": "Title",
+    "location": "Address",
+    "details": "Details",
+    "yes": "Yes, schedule",
+    "no": "Not now",
+    "saved": "Added to Google Calendar",
+    "failed": "Could not schedule. Try again.",
+    "notConnected": "Google Calendar will open already filled in. Press Save there to finish."
   }
 }

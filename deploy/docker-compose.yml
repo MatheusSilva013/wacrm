@@ -1,0 +1,119 @@
+# CRM + Evolution API + HTTPS on one server. See LEIA-ME.md.
+name: superclean
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?missing in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - app
+
+  app:
+    image: superclean-crm
+    build:
+      context: ..
+      # Inlined at build time: changing any of them needs `up -d --build`.
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?missing in .env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?missing in .env}
+        NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+        NEXT_PUBLIC_APP_LOCALE: pt
+        WHATSAPP_PROVIDER: evolution
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+      NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?missing in .env}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?missing in .env}
+      AUTOMATION_CRON_SECRET: ${AUTOMATION_CRON_SECRET:?missing in .env}
+      GOOGLE_AGENDA_URL: ${GOOGLE_AGENDA_URL:-}
+      WHATSAPP_PROVIDER: evolution
+      EVOLUTION_URL: http://evolution:8080
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY:?missing in .env}
+      EVOLUTION_INSTANCE: ${EVOLUTION_INSTANCE:?missing in .env}
+      EVOLUTION_WEBHOOK_SECRET: ${EVOLUTION_WEBHOOK_SECRET:?missing in .env}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Drives the Wait steps of automations and the timeouts of flows.
+  cron:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SECRET: ${AUTOMATION_CRON_SECRET}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while sleep 60; do
+          for job in automations flows; do
+            wget -q -O /dev/null --header "x-cron-secret: $$SECRET" "http://app:3000/api/$$job/cron" || echo "$$job cron failed"
+          done
+        done
+    depends_on:
+      - app
+
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.8
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      # Server only: whoever has the API key controls the connected WhatsApp.
+      - "127.0.0.1:8080:8080"
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${POSTGRES_PASSWORD:?missing in .env}@postgres:5432/evolution?schema=evolution_api
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/6
+      TELEMETRY_ENABLED: "false"
+    volumes:
+      - instances:/evolution/instances
+
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_DB: evolution
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 12
+
+volumes:
+  caddy:
+  instances:
+  postgres:
+  redis:

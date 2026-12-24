@@ -17,7 +17,8 @@
     "linkInvalid": "Não foi possível entrar com esse link. Se estava confirmando seu e-mail, ele já pode estar verificado — basta entrar abaixo. Para redefinir a senha, peça um novo link e abra-o no mesmo navegador em que o solicitou."
   },
   "Sidebar": {
-    "title": "Modelo de CRM para WhatsApp",
+    "quotes": "Orçamentos",
+    "title": "SuperClean CRM",
     "primaryNav": "Principal",
     "dashboard": "Painel",
     "inbox": "Caixa de entrada",
@@ -44,6 +45,7 @@
     "menuSignOut": "Sair"
   },
   "Header": {
+    "quotes": "Orçamentos",
     "dashboard": "Painel",
     "inbox": "Caixa de entrada",
     "notifications": "Notificações",
@@ -58,7 +60,9 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "flows": "Fluxos",
+    "aiAgents": "Agentes de IA"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -534,6 +538,7 @@
       "networkError": "erro de rede"
     },
     "sidebar": {
+      "newQuote": "Novo orçamento",
       "contactInfo": "Informações do contato",
       "tags": "Tags",
       "notes": "Notas",
@@ -909,6 +914,79 @@
       "lostThisMonth": "Perdidos neste mês",
       "lostThisMonthTooltip": "Negócios marcados como perdidos desde o primeiro dia do mês atual.",
       "howCalculated": "Como {label} é calculado"
+    }
+  },
+  "Quotes": {
+    "buildQuote": "Montar orçamento",
+    "readingChat": "Lendo a conversa...",
+    "registerPrices": "Cadastre seus preços para ver os valores aqui",
+    "aiFailed": "A IA não conseguiu ler a conversa. Escolha os itens você mesmo.",
+    "prices": "Tabela de preços",
+    "all": "Todos",
+    "newQuote": "Novo orçamento",
+    "loadFailed": "Não foi possível carregar. Atualize a página.",
+    "loading": "Carregando...",
+    "quotedThisMonth": "Orçado no mês",
+    "approvedThisMonth": "Aprovado no mês",
+    "viewedNoAnswer": "Viram e não responderam",
+    "empty": "Nenhum orçamento aqui.",
+    "noContact": "Sem contato",
+    "quoteNumber": "Orçamento nº {number}",
+    "forCustomer": "Para {name}",
+    "product": "Produtos",
+    "labor": "Mão de obra",
+    "discount": "Desconto",
+    "total": "Total",
+    "notes": "Observações",
+    "warranty": "Garantia",
+    "paymentTerms": "Forma de pagamento",
+    "validUntil": "Válido até",
+    "customerApproved": "Orçamento aprovado. Obrigado!",
+    "customerDeclined": "Orçamento recusado.",
+    "customerExpired": "Este orçamento venceu. Peça um novo pelo WhatsApp.",
+    "customerFailed": "Não foi possível registrar sua resposta. Atualize a página e tente de novo.",
+    "approve": "Aprovar orçamento",
+    "decline": "Recusar",
+    "savePdf": "Salvar em PDF",
+    "kind": "Tipo",
+    "itemName": "Item",
+    "itemDescription": "Descrição (opcional)",
+    "unitPrice": "Preço",
+    "save": "Salvar",
+    "addPrice": "Adicionar preço",
+    "noPrices": "Nenhum preço cadastrado.",
+    "saveFailed": "Não foi possível salvar. Tente de novo.",
+    "edit": "Editar",
+    "removeItem": "Remover {name}",
+    "quantity": "Quantidade",
+    "addFromPrices": "Adicionar da tabela",
+    "addItem": "Adicionar item avulso",
+    "back": "Voltar",
+    "contact": "Contato",
+    "searchContact": "Buscar contato",
+    "service": "Serviço",
+    "servicePlaceholder": "ex.: Higienização de sofá",
+    "hidePrices": "Mostrar só o total para o cliente",
+    "localLink": "O link do orçamento só abre neste computador. Para o cliente abrir, o CRM precisa estar publicado na internet.",
+    "sendWhatsapp": "Enviar pelo WhatsApp",
+    "markApproved": "Marcar como aprovado",
+    "markDeclined": "Marcar como recusado",
+    "openCustomerPage": "Ver página do cliente",
+    "reopen": "Reabrir para editar",
+    "delete": "Excluir",
+    "confirmDelete": "Excluir este orçamento? Não dá para desfazer.",
+    "changedMeanwhile": "O orçamento mudou enquanto você editava. Atualize a página.",
+    "incomplete": "Preencha o serviço e dê nome a pelo menos um item.",
+    "saved": "Orçamento salvo",
+    "sentToast": "Orçamento enviado",
+    "sendFailed": "Não foi possível enviar.",
+    "whatsappMessage": "Oi, {name}! Segue o seu orçamento nº {number}, no valor de {total}:\n{link}",
+    "status": {
+      "draft": "Rascunho",
+      "sent": "Enviado",
+      "viewed": "Visto",
+      "approved": "Aprovado",
+      "declined": "Recusado"
     }
   },
   "Broadcasts": {
@@ -1902,6 +1980,21 @@
       "owner": "Proprietário",
       "ownerHint": "Controle total da conta e do faturamento"
     },
+    "evolution": {
+      "title": "Conexão com o WhatsApp",
+      "description": "Este CRM envia e recebe pela Evolution API. O endereço e a chave do servidor ficam no arquivo de ambiente.",
+      "stateOpen": "WhatsApp conectado",
+      "stateClosed": "WhatsApp não conectado. Escaneie o QR Code no Evolution Manager.",
+      "stateUnreachable": "A Evolution API não respondeu. Confira se ela está ligada e se o endereço, a chave e o nome da instância estão certos.",
+      "linked": "Esta conta pode enviar por esta instância.",
+      "notLinked": "Esta conta não está vinculada à instância, então ainda não envia nem recebe.",
+      "link": "Vincular a esta conta",
+      "refresh": "Atualizar",
+      "linkedToast": "Conta vinculada",
+      "linkConflict": "Esta instância já está vinculada a outra conta.",
+      "linkFailed": "Não foi possível vincular a conta. Tente de novo.",
+      "loadFailed": "Não foi possível carregar a conexão. Confira as configurações da Evolution no arquivo de ambiente."
+    },
     "whatsapp": {
       "title": "Conexão com o WhatsApp",
       "description": "Conecte sua API do WhatsApp Business da Meta. Credenciais, webhook e etapas de configuração ficam todos aqui.",
@@ -2094,9 +2187,13 @@
         "dark": "escuro"
       },
       "themes": {
+        "superclean": {
+          "name": "SuperClean",
+          "tagline": "O padrão — o azul-petróleo e o verde da empresa."
+        },
         "violet": {
           "name": "Violeta",
-          "tagline": "O padrão — transmite confiança com um toque descontraído."
+          "tagline": "Transmite confiança com um toque descontraído."
         },
         "emerald": {
           "name": "Esmeralda",
@@ -3037,5 +3134,21 @@
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
     }
+  },
+  "Agenda": {
+    "schedule": "Agendar",
+    "question": "Agendar atendimento?",
+    "asked": "Cliente pediu: <b>{when}</b>",
+    "scheduled": "Agendado: {when}",
+    "start": "Dia e horário",
+    "hours": "Horas",
+    "title": "Título",
+    "location": "Endereço",
+    "details": "Detalhes",
+    "yes": "Sim, agendar",
+    "no": "Agora não",
+    "saved": "Lançado na Google Agenda",
+    "failed": "Não foi possível agendar. Tente de novo.",
+    "notConnected": "A Google Agenda vai abrir já preenchida. Toque em Salvar nela para concluir."
   }
 }

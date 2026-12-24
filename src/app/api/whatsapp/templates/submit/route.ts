@@ -5,6 +5,7 @@ import {
   UnauthorizedError,
   toErrorResponse,
 } from '@/lib/auth/account'
+import { isEvolutionProvider } from '@/lib/whatsapp/evolution-api'
 import { submitMessageTemplate } from '@/lib/whatsapp/meta-api'
 import {
   validateTemplatePayload,
@@ -170,7 +171,11 @@ export async function POST(request: Request) {
     let metaTemplateId: string
     let metaStatus: string
 
-    if (dryRun) {
+    if (isEvolutionProvider()) {
+      // Nothing to approve: templates go out as plain text.
+      metaTemplateId = `local-${crypto.randomUUID()}`
+      metaStatus = 'APPROVED'
+    } else if (dryRun) {
       metaTemplateId = `dry-run-${crypto.randomUUID()}`
       metaStatus = 'PENDING'
     } else {

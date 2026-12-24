@@ -6,6 +6,7 @@ import {
   toErrorResponse,
 } from '@/lib/auth/account'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { isEvolutionProvider } from '@/lib/whatsapp/evolution-api'
 import {
   deleteMessageTemplate,
   editMessageTemplate,
@@ -54,6 +55,11 @@ const EDITABLE_STATUSES = new Set(['APPROVED', 'REJECTED', 'PAUSED'])
 // "../etc/passwd"-style payloads before they hit Supabase.
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Created with Evolution, so Meta has never heard of it. */
+function isLocalTemplate(metaTemplateId: string) {
+  return metaTemplateId.startsWith('local-')
+}
 
 type TemplateIdContext = { params: Promise<{ id: string }> }
 
@@ -144,7 +150,9 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
       )
     }
 
-    if (!isDryRun()) {
+    const skipMeta =
+      isEvolutionProvider() || isLocalTemplate(existing.meta_template_id)
+    if (!isDryRun() && !skipMeta) {
       const { data: config, error: configError } = await supabaseAdmin()
         .from('whatsapp_config')
         .select('*')
@@ -198,7 +206,7 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
       .update({
         category: payload.category,
         ...templatePayloadColumns(payload),
-        status: 'PENDING',
+        status: skipMeta ? 'APPROVED' : 'PENDING',
         submission_error: null,
         rejection_reason: null,
         last_submitted_at: new Date().toISOString(),
@@ -257,7 +265,12 @@ export async function DELETE(_request: Request, context: TemplateIdContext) {
       return NextResponse.json({ error: t('templates.notFound') }, { status: 404 })
     }
 
-    if (existing.meta_template_id && !isDryRun()) {
+    if (
+      existing.meta_template_id &&
+      !isDryRun() &&
+      !isEvolutionProvider() &&
+      !isLocalTemplate(existing.meta_template_id)
+    ) {
       const { data: config, error: configError } = await supabaseAdmin()
         .from('whatsapp_config')
         .select('*')

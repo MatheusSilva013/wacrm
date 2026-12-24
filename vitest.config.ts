@@ -16,6 +16,8 @@ export default defineConfig({
       ENCRYPTION_KEY:
         "0000000000000000000000000000000000000000000000000000000000000000",
       META_APP_SECRET: "test-meta-app-secret",
+      // Pins number formatting, which otherwise follows the machine locale.
+      NEXT_PUBLIC_APP_LOCALE: "en",
     },
     clearMocks: true,
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { canSendMessages } from "@/lib/auth/roles";
@@ -316,6 +317,14 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
             <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
               <DollarSign className="h-3 w-3" />
               {tSidebar("deals")}
+              {canManageContactTags && (
+                <Link
+                  href={`/quotes/new?contact=${contact.id}`}
+                  className="ml-auto normal-case text-primary hover:underline"
+                >
+                  {tSidebar("newQuote")}
+                </Link>
+              )}
             </div>
             <div className="mt-2 space-y-2">
               {deals.length === 0 ? (

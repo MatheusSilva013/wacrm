@@ -26,6 +26,10 @@ import {
   phoneNumberBelongsToWaba,
 } from '@/lib/whatsapp/waba-pairing'
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
+import {
+  getEvolutionConnectionState,
+  isEvolutionProvider,
+} from '@/lib/whatsapp/evolution-api'
 import { resolveVerifyTokenForSave } from '@/lib/whatsapp/verify-token'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
@@ -122,6 +126,11 @@ export async function GET() {
         },
         { status: 200 }
       )
+    }
+
+    if (isEvolutionProvider()) {
+      const state = await getEvolutionConnectionState().catch(() => 'unreachable')
+      return NextResponse.json({ connected: state === 'open' })
     }
 
     const has_verify_token = Boolean(config.verify_token)

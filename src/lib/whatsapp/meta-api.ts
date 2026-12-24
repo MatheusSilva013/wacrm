@@ -15,6 +15,14 @@ import { getT } from '@/lib/i18n/translate'
 import { resolveMetaMediaLink } from '@/lib/storage/media-access'
 import { isMediaHeaderKind } from './media-header-types'
 import { isMetaMediaId, parseMetaMediaUrl } from './meta-media-url'
+import {
+  interactiveAsText,
+  isEvolutionProvider,
+  sendEvolutionMedia,
+  sendEvolutionReaction,
+  sendEvolutionText,
+  templateAsText,
+} from './evolution-api'
 
 const ti = getT('Validation.interactive')
 
@@ -491,6 +499,9 @@ export async function sendTextMessage(
   args: SendTextMessageArgs
 ): Promise<MetaSendResult> {
   const { phoneNumberId, accessToken, to, text, contextMessageId } = args
+  if (isEvolutionProvider()) {
+    return sendEvolutionText({ to, text, contextMessageId })
+  }
   return postMessage({
     phoneNumberId,
     accessToken,
@@ -535,8 +546,13 @@ export async function sendMediaMessage(
   const { phoneNumberId, accessToken, to, accountId, kind, link, caption, filename, contextMessageId } = args
   if (!link) throw new Error('sendMediaMessage requires a link.')
 
+  const resolvedLink = await resolveMetaMediaLink(link, accountId)
+  if (isEvolutionProvider()) {
+    return sendEvolutionMedia({ to, kind, link: resolvedLink, caption, filename, contextMessageId })
+  }
+
   // Meta 400s on audio captions/filenames; only documents take a filename.
-  const media: Record<string, unknown> = { link: await resolveMetaMediaLink(link, accountId) }
+  const media: Record<string, unknown> = { link: resolvedLink }
   if (caption && kind !== 'audio') media.caption = caption
   if (kind === 'document' && filename) media.filename = filename
 
@@ -626,6 +642,28 @@ export async function sendTemplateMessage(
     messageParams,
     contextMessageId,
   } = args
+
+  if (isEvolutionProvider()) {
+    if (!template) throw new Error(`Template "${templateName}" was not found in the CRM`)
+    const text = templateAsText(template, {
+      ...messageParams,
+      body: messageParams?.body ?? params,
+    })
+    const link = messageParams?.headerMediaUrl ?? template.header_media_url
+    if (link && isMediaHeaderKind(template.header_type)) {
+      return sendMediaMessage({
+        phoneNumberId,
+        accessToken,
+        to,
+        accountId,
+        kind: template.header_type,
+        link,
+        caption: text,
+        contextMessageId,
+      })
+    }
+    return sendEvolutionText({ to, text, contextMessageId })
+  }
 
   const templatePayload: Record<string, unknown> = {
     name: templateName,
@@ -891,6 +929,8 @@ export interface SendReactionMessageArgs {
   to: string
   /** Meta's message_id of the message being reacted to. */
   targetMessageId: string
+  /** Whether we sent the target message. Only Evolution API needs it. */
+  targetFromMe?: boolean
   /** Single emoji, or empty string to remove an existing reaction. */
   emoji: string
 }
@@ -902,7 +942,10 @@ export interface SendReactionMessageArgs {
 export async function sendReactionMessage(
   args: SendReactionMessageArgs
 ): Promise<MetaSendResult> {
-  const { phoneNumberId, accessToken, to, targetMessageId, emoji } = args
+  const { phoneNumberId, accessToken, to, targetMessageId, targetFromMe = false, emoji } = args
+  if (isEvolutionProvider()) {
+    return sendEvolutionReaction({ to, targetMessageId, targetFromMe, emoji })
+  }
   return postMessage({
     phoneNumberId,
     accessToken,
@@ -941,6 +984,8 @@ export interface SendTypingIndicatorArgs {
 export async function sendTypingIndicator(
   args: SendTypingIndicatorArgs
 ): Promise<void> {
+  // Evolution needs the chat's address for this, which callers don't have.
+  if (isEvolutionProvider()) return
   const { phoneNumberId, accessToken, messageId } = args
   await postToMessagesEndpoint(phoneNumberId, accessToken, {
     messaging_product: 'whatsapp',
@@ -1040,6 +1085,13 @@ export async function sendInteractiveButtons(
         ti('buttonTitleTooLong', { title: btn.title, max: INTERACTIVE_LIMITS.buttonTitleMaxLength })
       )
     }
+  }
+
+  if (isEvolutionProvider()) {
+    const text = interactiveAsText({
+      kind: 'buttons', body: bodyText, header: headerText, footer: footerText, buttons,
+    })
+    return sendEvolutionText({ to, text, contextMessageId })
   }
 
   const interactive: Record<string, unknown> = {
@@ -1152,6 +1204,14 @@ export async function sendInteractiveList(
         )
       }
     }
+  }
+
+  if (isEvolutionProvider()) {
+    const text = interactiveAsText({
+      kind: 'list', body: bodyText, header: headerText, footer: footerText,
+      button_label: buttonLabel, sections,
+    })
+    return sendEvolutionText({ to, text, contextMessageId })
   }
 
   const interactive: Record<string, unknown> = {

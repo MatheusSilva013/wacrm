@@ -382,7 +382,17 @@ async function findEntryFlow(
       if (candidates.some((text) => matchesKeywordTrigger(text, cfg))) {
         return flow;
       }
-    } else if (flow.trigger_type === "first_inbound_message" && isFirstInbound) {
+    } else if (
+      flow.trigger_type === "first_inbound_message" &&
+      // Optional keywords let a returning customer restart it ("menu").
+      (isFirstInbound ||
+        candidates.some((text) =>
+          matchesKeywordTrigger(
+            text.trim(),
+            flow.trigger_config as unknown as KeywordTriggerConfig,
+          ),
+        ))
+    ) {
       // Also reachable by a tap now: a broadcast template with a
       // quick-reply button can genuinely be what prompts a contact's
       // first-ever inbound. The automations dispatcher has always
@@ -1122,9 +1132,21 @@ async function handleReplyForActiveRun(
   }
 
   if (matched) {
-    if (!(await claimReplyTransition(db, run, matched))) {
+    const varKey = (currentNode.config as { var_key?: string }).var_key;
+    // Picks add up, so a customer can go back and choose another service.
+    const vars =
+      varKey && message.kind === "interactive_reply"
+        ? {
+            ...run.vars,
+            [varKey]: [run.vars[varKey], message.reply_title]
+              .filter(Boolean)
+              .join(", "),
+          }
+        : run.vars;
+    if (!(await claimReplyTransition(db, run, matched, { vars }))) {
       return lostReplyRace(db, run, currentNode.node_key);
     }
+    run.vars = vars;
     const outcome = await advanceFromNodeKey(db, run, matched, nodes);
     return {
       consumed: true,

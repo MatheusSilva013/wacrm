@@ -68,6 +68,11 @@ const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP
   : "en";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
+  env: {
+    // Lets browser code know the provider (24h window, settings screen).
+    NEXT_PUBLIC_WHATSAPP_PROVIDER: process.env.WHATSAPP_PROVIDER ?? "meta",
+  },
   turbopack: {
     resolveAlias: {
       "@app-messages": `./messages/${APP_LOCALE}.json`,

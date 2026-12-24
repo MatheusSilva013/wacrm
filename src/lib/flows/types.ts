@@ -35,6 +35,8 @@ export interface SendMessageNodeConfig {
 }
 
 export interface SendButtonsNodeConfig {
+  /** Adds the tapped title to `flow_runs.vars[var_key]`, comma-separated. */
+  var_key?: string;
   text: string;
   /** Optional header / footer lines around the buttons. */
   header_text?: string;
@@ -51,6 +53,8 @@ export interface SendButtonsNodeConfig {
 }
 
 export interface SendListNodeConfig {
+  /** Adds the tapped title to `flow_runs.vars[var_key]`, comma-separated. */
+  var_key?: string;
   text: string;
   /** Label of the tap-to-expand button on the message bubble. */
   button_label: string;

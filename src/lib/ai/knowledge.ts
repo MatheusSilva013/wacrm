@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/quotes/quotes'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { AiConfig } from './types'
 import { chunkText } from './chunk'
@@ -87,12 +88,12 @@ export async function ingestDocument(
  * any failure (no KB, embedding error, RPC error) degrades to fewer or
  * zero results and never throws into the draft / auto-reply path.
  */
-export async function retrieveKnowledge(
+async function retrieveDocuments(
   db: SupabaseClient,
   accountId: string,
   config: Pick<AiConfig, 'embeddingsApiKey'>,
   queryText: string,
-  k = 5,
+  k: number,
 ): Promise<string[]> {
   const query = queryText.trim()
   if (!query || k <= 0) return []
@@ -152,4 +153,43 @@ export async function retrieveKnowledge(
   }
 
   return Array.from(picked.values()).slice(0, k)
+}
+
+/** The quotes price list as one excerpt, so the AI quotes the same values. */
+async function priceList(db: SupabaseClient, accountId: string): Promise<string[]> {
+  try {
+    const [prices, account] = await Promise.all([
+      db
+        .from('quote_prices')
+        .select('name, description, unit_price')
+        .eq('account_id', accountId)
+        .order('name')
+        // shortcut: first 200 entries, filter by the question if a list outgrows it
+        .limit(200),
+      db.from('accounts').select('default_currency').eq('id', accountId).maybeSingle(),
+    ])
+    if (!prices.data?.length || !account.data) return []
+    const lines = prices.data.map(
+      (p) =>
+        `- ${p.name}: ${formatMoney(p.unit_price, account.data!.default_currency)}${p.description ? ` (${p.description})` : ''}`,
+    )
+    return [`Current price list (unit prices):\n${lines.join('\n')}`]
+  } catch {
+    return []
+  }
+}
+
+/** Price list first, then the document excerpts relevant to the question. */
+export async function retrieveKnowledge(
+  db: SupabaseClient,
+  accountId: string,
+  config: Pick<AiConfig, 'embeddingsApiKey'>,
+  queryText: string,
+  k = 5,
+): Promise<string[]> {
+  const [prices, documents] = await Promise.all([
+    priceList(db, accountId),
+    retrieveDocuments(db, accountId, config, queryText, k),
+  ])
+  return [...prices, ...documents]
 }
