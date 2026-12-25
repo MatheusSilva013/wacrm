@@ -29,9 +29,8 @@ export function EvolutionConfig() {
   const [status, setStatus] = useState<EvolutionStatus | null>(null);
   const [failed, setFailed] = useState(false);
   const [linking, setLinking] = useState(false);
-  const [pairing, setPairing] = useState<{ qr: string | null; code: string | null } | null>(null);
+  const [pairing, setPairing] = useState<{ qr: string } | null>(null);
   const [pairingBusy, setPairingBusy] = useState(false);
-  const [number, setNumber] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -56,22 +55,25 @@ export function EvolutionConfig() {
     return () => clearInterval(timer);
   }, [connected, failed, load]);
 
-  async function pair(withNumber: boolean) {
+  async function pair() {
     setPairingBusy(true);
     try {
       const res = await fetch('/api/whatsapp/evolution/connect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(withNumber ? { number } : {}),
+        body: '{}',
       });
       if (!res.ok) {
-        toast.error(t(res.status === 400 ? 'invalidNumber' : 'pairFailed'));
+        toast.error(t('pairFailed'));
         return;
       }
-      const body = (await res.json()) as { qr: string | null; pairingCode: string | null };
+      const body = (await res.json()) as { qr: string | null };
+      if (!body.qr) {
+        toast.error(t('pairFailed'));
+        return;
+      }
       setPairing({
-        qr: body.qr ? (body.qr.startsWith('data:') ? body.qr : `data:image/png;base64,${body.qr}`) : null,
-        code: body.pairingCode,
+        qr: body.qr.startsWith('data:') ? body.qr : `data:image/png;base64,${body.qr}`,
       });
     } catch {
       toast.error(t('pairFailed'));
@@ -133,36 +135,15 @@ export function EvolutionConfig() {
             <CardContent className="flex flex-col gap-3 border-t pt-4">
               <p className="text-sm font-medium">{t('pairTitle')}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" onClick={() => pair(false)} disabled={pairingBusy}>
+                <Button size="sm" onClick={pair} disabled={pairingBusy}>
                   {t('qrButton')}
                 </Button>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={number}
-                  onChange={(e) => setNumber(e.target.value)}
-                  placeholder={t('numberPlaceholder')}
-                  aria-label={t('numberLabel')}
-                  className="h-8 w-56 rounded-md border bg-background px-2 text-sm"
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => pair(true)}
-                  disabled={pairingBusy || number.trim() === ''}
-                >
-                  {t('codeButton')}
-                </Button>
               </div>
-              <p className="text-xs text-muted-foreground">{t('numberHint')}</p>
+              <p className="text-xs text-muted-foreground">{t('qrHint')}</p>
               {pairing?.qr && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={pairing.qr} alt={t('qrAlt')} className="size-64 rounded border bg-white p-2" />
               )}
-              {pairing?.code && (
-                <p className="font-mono text-2xl tracking-widest">{pairing.code}</p>
-              )}
-              {pairing?.code && <p className="text-sm text-muted-foreground">{t('codeHint')}</p>}
             </CardContent>
           )}
         </Card>

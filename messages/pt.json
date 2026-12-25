@@ -1996,14 +1996,9 @@
       "loadFailed": "Não foi possível carregar a conexão. Confira as configurações da Evolution no arquivo de ambiente.",
       "pairTitle": "Conectar o número do WhatsApp",
       "qrButton": "Mostrar QR Code",
-      "codeButton": "Gerar código de pareamento",
-      "numberPlaceholder": "5514999999999",
-      "numberLabel": "Número com DDI e DDD",
-      "numberHint": "Opção 1: escaneie o QR Code em WhatsApp > Aparelhos conectados > Conectar aparelho. Opção 2: digite seu número, gere um código de 8 dígitos e digite-o em WhatsApp > Aparelhos conectados > Conectar com número de telefone.",
       "qrAlt": "QR Code do WhatsApp",
-      "codeHint": "Digite este código em WhatsApp > Aparelhos conectados > Conectar com número de telefone. Ele expira em cerca de um minuto.",
-      "invalidNumber": "Digite o número com DDI e DDD, só dígitos.",
-      "pairFailed": "Não foi possível iniciar o pareamento. Confira se a Evolution API está ligada."
+      "pairFailed": "Não foi possível iniciar o pareamento. Confira se a Evolution API está ligada.",
+      "qrHint": "Escaneie o QR Code em WhatsApp > Aparelhos conectados > Conectar aparelho."
     },
     "whatsapp": {
       "title": "Conexão com o WhatsApp",

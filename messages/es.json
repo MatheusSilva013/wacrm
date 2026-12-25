@@ -1996,14 +1996,9 @@
       "loadFailed": "No se pudo cargar la conexión. Revisa la configuración de Evolution en el archivo de entorno.",
       "pairTitle": "Conectar el número de WhatsApp",
       "qrButton": "Mostrar código QR",
-      "codeButton": "Obtener código de vinculación",
-      "numberPlaceholder": "5514999999999",
-      "numberLabel": "Número con código de país",
-      "numberHint": "Opción 1: escanea el QR en WhatsApp > Dispositivos vinculados > Vincular un dispositivo. Opción 2: escribe tu número, obtén un código de 8 dígitos e ingrésalo en WhatsApp > Dispositivos vinculados > Vincular con número de teléfono.",
       "qrAlt": "Código QR de WhatsApp",
-      "codeHint": "Ingresa este código en WhatsApp > Dispositivos vinculados > Vincular con número de teléfono. Expira en aproximadamente un minuto.",
-      "invalidNumber": "Escribe el número con código de país y de área, solo dígitos.",
-      "pairFailed": "No se pudo iniciar la vinculación. Verifica que Evolution API esté en marcha."
+      "pairFailed": "No se pudo iniciar la vinculación. Verifica que Evolution API esté en marcha.",
+      "qrHint": "Escanea el QR en WhatsApp > Dispositivos vinculados > Vincular un dispositivo."
     },
     "whatsapp": {
       "title": "Conexión con WhatsApp",
