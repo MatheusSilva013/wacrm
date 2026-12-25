@@ -1993,7 +1993,17 @@
       "linkedToast": "Account linked",
       "linkConflict": "This instance is already linked to another account.",
       "linkFailed": "Could not link the account. Try again.",
-      "loadFailed": "Could not load the connection. Check the Evolution settings in the environment file."
+      "loadFailed": "Could not load the connection. Check the Evolution settings in the environment file.",
+      "pairTitle": "Connect the WhatsApp number",
+      "qrButton": "Show QR code",
+      "codeButton": "Get pairing code",
+      "numberPlaceholder": "5514999999999",
+      "numberLabel": "Phone number with country code",
+      "numberHint": "Option 1: scan the QR code with WhatsApp > Linked devices > Link a device. Option 2: type your number, get an 8-digit code and enter it in WhatsApp > Linked devices > Link with phone number.",
+      "qrAlt": "WhatsApp QR code",
+      "codeHint": "Enter this code in WhatsApp > Linked devices > Link with phone number. It expires in about a minute.",
+      "invalidNumber": "Enter the phone number with country code and DDD, digits only.",
+      "pairFailed": "Could not start pairing. Check that the Evolution API is running."
     },
     "whatsapp": {
       "title": "WhatsApp connection",

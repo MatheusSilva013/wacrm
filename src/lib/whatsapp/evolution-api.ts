@@ -39,6 +39,30 @@ function requireEnv(name: string): string {
 
 const REQUEST_TIMEOUT_MS = 60_000;
 
+/**
+ * Starts pairing: a QR (base64 PNG) or, when `number` is given, an 8-digit
+ * code to type into WhatsApp > Linked devices > Link with phone number.
+ */
+export async function evolutionConnect(
+  number?: string
+): Promise<{ qr: string | null; pairingCode: string | null }> {
+  const base = requireEnv('EVOLUTION_URL').replace(/\/+$/, '');
+  const query = number ? `?number=${encodeURIComponent(number)}` : '';
+  const response = await fetch(
+    `${base}/instance/connect/${encodeURIComponent(evolutionInstance())}${query}`,
+    {
+      headers: { apikey: requireEnv('EVOLUTION_API_KEY') },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    }
+  );
+  const data = (await response.json().catch(() => null)) as {
+    base64?: string | null;
+    pairingCode?: string | null;
+  } | null;
+  if (!response.ok) throw new Error(errorMessage(data, response.status));
+  return { qr: data?.base64 ?? null, pairingCode: data?.pairingCode ?? null };
+}
+
 async function evolutionRequest(
   path: string,
   body?: Record<string, unknown>
